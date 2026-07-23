@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossa Contagem & Carta de Amor</title>
+    <!-- Fonte no estilo escrita à mão para o caderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f3e8ff, #ffe4e6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- TELA 1: CONTADOR --- */
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(186, 104, 200, 0.15);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            border: 2px solid #f3e8ff;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .foto-casal {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #f472b6;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(244, 114, 182, 0.3);
+        }
+
+        h1 {
+            color: #c084fc;
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+
+        p.subtitulo {
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        /* Barra de Progresso */
+        .progress-container {
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #c084fc;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 14px;
+            background-color: #f3e8ff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #e879f9, #f472b6);
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+
+        /* Números do Contador */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .time-box {
+            background: #fff;
+            padding: 10px 5px;
+            border-radius: 12px;
+            border: 1px solid #f3e8ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e879f9;
+        }
+
+        .time-box label {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+        }
+
+        /* Botões */
+        .btn-principal, .btn-secundario {
+            background: linear-gradient(135deg, #c084fc, #f472b6);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(244, 114, 182, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-principal:hover, .btn-secundario:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(244, 114, 182, 0.6);
+        }
+
+        /* --- TELA 2: CADERNO LILÁS E ROSA --- */
+        .notebook-container {
+            display: none; /* Escondido por padrão */
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .notebook {
+            background: #fbcfe8; /* Capa Rosa Clara */
+            border-radius: 15px;
+            padding: 15px 15px 15px 40px; /* Espaço para a espiral na esquerda */
+            box-shadow: 0 15px 35px rgba(192, 132, 252, 0.3);
+            position: relative;
+            border: 3px solid #e879f9;
+        }
+
+        /* Espiral do Caderno */
+        .spiral {
+            position: absolute;
+            left: 12px;
+            top: 20px;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .spiral-ring {
+            width: 20px;
+            height: 10px;
+            background: linear-gradient(90deg, #d1d5db, #9ca3af, #e5e7eb);
+            border-radius: 5px;
+            box-shadow: 1px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Folha Interna do Caderno */
+        .notebook-page {
+            background: #faf5ff; /* Fundo Lilás muito suave */
+            /* Pauta/Linhas do Caderno */
+            background-image: repeating-linear-gradient(#faf5ff, #faf5ff 27px, #e9d5ff 28px);
+            line-height: 28px;
+            padding: 25px 20px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.03);
+            border-left: 2px solid #f472b6; /* Linha de margem do caderno */
+            text-align: center;
+        }
+
+        .notebook-title {
+            font-family: 'Caveat', cursive;
+            font-size: 2.2rem;
+            color: #a855f7;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        /* Moldura de Polaroid para a Foto dentro do caderno */
+        .polaroid-frame {
+            background: white;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transform: rotate(-2deg);
+            display: inline-block;
+            margin: 10px 0 20px 0;
+            position: relative;
+        }
+
+        /* Fita Adesiva Decorativa Rosa */
+        .polaroid-frame::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 35%;
+            width: 60px;
+            height: 20px;
+            background: rgba(244, 114, 182, 0.5);
+            transform: rotate(-4deg);
+        }
+
+        .polaroid-img {
+            width: 100%;
+            max-width: 220px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        /* Texto da Declaração */
+        .declaration-text {
+            font-family: 'Caveat', cursive;
+            font-size: 1.45rem;
+            color: #4b5563;
+            text-align: left;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+        }
+
+        .escondido {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== TELA 1: CONTADOR ==================== -->
+    <div class="container" id="tela-contador">
+        <!-- Cole o link da foto do perfil de vocês aqui -->
+        <img src="IMG-20260710-WA0057.jpg" alt="Nossa Foto" class="foto-casal">
+       
+        <h1 id="titulo-mensagem">Falta pouco, meu amorzinhooooo</h1>
+        <p class="subtitulo">Acompanhando cada segundo e contando os momentos até a chegada de mais uma primavera sua. Como é lindo ver a graça do nosso bom Deus reluzindo na sua vida, meu amor!</p>
+
+        <div class="progress-container">
+            <div class="progress-labels">
+                <span>Faltavam 12 meses</span>
+                <span id="label-meses-restantes">5 meses restantes</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="countdown-grid">
+            <div class="time-box"><span id="dias">00</span><label>Dias</label></div>
+            <div class="time-box"><span id="horas">00</span><label>Horas</label></div>
+            <div class="time-box"><span id="minutos">00</span><label>Min</label></div>
+            <div class="time-box"><span id="segundos">00</span><label>Seg</label></div>
+        </div>
+
+        <!-- Botão para abrir o caderno -->
+        <button class="btn-principal" onclick="navegarPara('caderno')">Avançar</button>
+    </div>
+
+    <!-- ==================== TELA 2: CADERNO LILÁS E ROSA ==================== -->
+    <div class="notebook-container" id="tela-caderno">
+        <div class="notebook">
+            <!-- Anéis de espiral do caderno -->
+            <div class="spiral">
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+                <div class="spiral-ring"></div>
+            </div>
+
+            <!-- Páginas pautadas -->
+            <div class="notebook-page">
+                <h2 class="notebook-title">Para a Minha Ingridiziiinha... 💌</h2>
+
+                <!-- Foto em estilo Polaroid com fita rosa -->
+                <div class="polaroid-frame">
+                    <!-- Substitua este link pela sua foto favorita juntos -->
+                    <img src="IMG-20260718-WA0009.jpg" alt="Nossa Lembrança" class="polaroid-img">
+                </div>
+
+                <!-- Sua Declaração Personalizada -->
+                <div class="declaration-text">
+                    5 meses para uma nova idade que você chegará!!<br><br>
+
+                    Não significa que está ficando mais velha e a negatividade vindo com isso... Buttt... significa que vemos claramente a mão do Senhor estendida sobre a sua vida!!<br><br>
+
+                    Nós dois, juntinhos, em tão pouco tempo, passamos por tantas situações em que vemos claramente as mãos do nosso Deus estendidas para nós... Agora, vamos ver a sua história.... quanta coisa cê já deve ter passado....<br><br>
+
+                    E estarmos aqui, a 5 meses do seu aniversário, é uma dádiva e um momento para lembrar os feitos do nosso Deus na sua vida; para nos lembrarmos do cuidado dEle para com você nos mínimos detalhes!!<br><br>
+
+                    E estar com você aqui, faltando 5 meses para o seu níver, é um privilégio! Espero viver com você muitas e muitas contagens regressivas para o seu aniversário, minha Zézinhaaa!<br><br>
+
+                    E que as mãos do nosso Bom Deus continuem estendidas sobre a sua vida. Que o nosso Deus continue te abençoando, te dando forças, saúde e paz a cada dia, amor da minha vida!<br><br>
+
+                    Que você continue sendo luz para os meus dias...<br>
+                    Que você continue sendo uma torre para os meus momentos bons e ruins...<br>
+                    Que você continue sendo essa mulher incrível que você é!!!!<br><br>
+
+                    Eu te amo muuuiiiittoooooooooo, minha Ingridiziiinhaaaaaaa!!<br>
+                    Eu te amo de uma forma que não existe maneira de explicar!<br>
+                    E você me traz uma paz que eu também não sei explicar... sua voz me acalma...<br>
+                    Seu cheiro mexe comigo de um jeito que eu não sei te descrever...<br>
+                    Seu carinho me faz tão bem que eu também não consigo te explicar!!<br><br>
+
+                    Eu te amooooo!! Conto os segundos para te ver! Estou morrendo de saudade de você, meu amor!!<br>
+                    Te amo e aguardo ansiosamente seu aniversário! ❤️
+
+                    <br>
+                    De: Seu Zéinhooo
+                    <br>
+                    Para: Minha Zézinhaaaaaa
+                </div>
+
+                <!-- Botão para voltar ao contador -->
+                <button class="btn-secundario" onclick="navegarPara('contador')">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LÓGICA DO CONTADOR ---
+        // Data alvo definida para 22 de dezembro
+        const dataAlvo = new Date('2026-12-22T00:00:00');
+
+        function atualizarContador() {
+            const agora = new Date();
+            const diferenca = dataAlvo - agora;
+
+            if (diferenca <= 0) {
+                document.getElementById('titulo-mensagem').innerText = "Parabéns, meu amor! 🎉✨";
+                document.getElementById('label-meses-restantes').innerText = "Chegou o dia!";
+                document.getElementById('progress-fill').style.width = "100%";
+                return;
+            }
+
+            const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferenca % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutos = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((diferenca % (1000 * 60)) / 1000);
+
+            document.getElementById('dias').innerText = String(dias).padStart(2, '0');
+            document.getElementById('horas').innerText = String(horas).padStart(2, '0');
+            document.getElementById('minutos').innerText = String(minutos).padStart(2, '0');
+            document.getElementById('segundos').innerText = String(segundos).padStart(2, '0');
+
+            // Progresso dos 12 aos 5 meses
+            const totalMeses = 12;
+            let mesesRestantes = (dataAlvo.getFullYear() - agora.getFullYear()) * 12 + (dataAlvo.getMonth() - agora.getMonth());
+            if (agora.getDate() > dataAlvo.getDate()) mesesRestantes--;
+
+            const mesesExibicao = Math.max(0, Math.min(mesesRestantes, totalMeses));
+            document.getElementById('label-meses-restantes').innerText = `${mesesExibicao} meses restantes`;
+
+            const porcentagem = ((totalMeses - mesesExibicao) / totalMeses) * 100;
+            document.getElementById('progress-fill').style.width = `${porcentagem}%`;
+        }
+
+        atualizarContador();
+        setInterval(atualizarContador, 1000);
+
+        // --- 2. LÓGICA DE NAVEGAÇÃO ENTRE TELAS ---
+        function navegarPara(tela) {
+            const telaContador = document.getElementById('tela-contador');
+            const telaCaderno = document.getElementById('tela-caderno');
+
+            if (tela === 'caderno') {
+                telaContador.classList.add('escondido');
+                telaCaderno.style.display = 'block';
+            } else {
+                telaCaderno.style.display = 'none';
+                telaContador.classList.remove('escondido');
+            }
+        }
+    </script>
+</body>
+</html>
